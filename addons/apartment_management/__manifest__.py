@@ -1,6 +1,6 @@
 {
     "name": "Apartment Management",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "summary": "Manage apartment rooms, leases, utility meter readings, monthly invoices, and tenant portal payments",
     "category": "Real Estate",
     "author": "dreamoutbox",
