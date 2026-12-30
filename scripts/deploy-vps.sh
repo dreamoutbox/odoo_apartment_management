@@ -5,10 +5,10 @@
 # the stack, and optionally upgrades the apartment_management module.
 #
 # Usage:
-#   ./scripts/deploy-vps.sh <user> <host> <ssh-key> [--env-file <path>] [--domain <domain>] [--no-random-password] [--upgrade] [--dir <remote-dir>]
+#   ./scripts/deploy-vps.sh <user> <host> <ssh-key> [--env-file <path>] [--domain <domain>] [--no-random-password] [--upgrade] [--show-credentials] [--dir <remote-dir>]
 #   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key
-#   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key --no-random-password
-#   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key --domain apartment.example.com
+#   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key --no-random-password --show-credentials
+#   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key --domain apartment.example.com --show-credentials
 #   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key --env-file .env.prod
 #   ./scripts/deploy-vps.sh ubuntu 203.0.113.10 ~/.ssh/vps_key --upgrade
 
@@ -19,7 +19,7 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 DEPLOY_SUBS_DIR="${SCRIPT_DIR}/subs/deploy"
 
 usage() {
-    echo "Usage: ./scripts/deploy-vps.sh <user> <host> <ssh-key> [--env-file <path>] [--domain <domain>] [--no-random-password] [--upgrade] [--dir <remote-dir>]" >&2
+    echo "Usage: ./scripts/deploy-vps.sh <user> <host> <ssh-key> [--env-file <path>] [--domain <domain>] [--no-random-password] [--upgrade] [--show-credentials] [--dir <remote-dir>]" >&2
 }
 
 if [ "$#" -lt 3 ]; then
@@ -36,6 +36,7 @@ ENV_FILE=""
 DOMAIN=":80"
 NO_RANDOM_PASSWORD=false
 RUN_UPGRADE=false
+SHOW_CREDENTIALS=false
 REMOTE_DIR="odoo_apartment_management"
 
 while [ "$#" -gt 0 ]; do
@@ -62,6 +63,10 @@ while [ "$#" -gt 0 ]; do
             ;;
         --upgrade)
             RUN_UPGRADE=true
+            shift
+            ;;
+        --show-credentials)
+            SHOW_CREDENTIALS=true
             shift
             ;;
         --dir)
@@ -95,6 +100,10 @@ REPO_URL="$(git -C "${PROJECT_ROOT}" remote get-url origin 2>/dev/null || echo "
 
 if [ "${RUN_UPGRADE}" = "true" ]; then
     "${DEPLOY_SUBS_DIR}/upgrade-remote-module.sh" "${SSH_USER}" "${SSH_HOST}" "${SSH_KEY}" "${REMOTE_DIR}"
+fi
+
+if [ "${SHOW_CREDENTIALS}" = "true" ]; then
+    "${DEPLOY_SUBS_DIR}/show-remote-credentials.sh" "${SSH_USER}" "${SSH_HOST}" "${SSH_KEY}" "${REMOTE_DIR}"
 fi
 
 echo "Deployment to ${SSH_USER}@${SSH_HOST} complete."

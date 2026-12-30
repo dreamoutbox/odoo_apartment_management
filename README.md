@@ -2,6 +2,27 @@
 
 Standalone Odoo 18 deployment repository for the `apartment_management` module (rooms, non-overlapping leases, monthly electricity/water meter readings, custom monthly utility rates, rent-plus-utility customer invoices, Stripe/Odoo payment provider checkout, and tenant portal pages).
 
+## Screenshots
+
+### Rooms
+![Rooms list](readme-images/rooms.png)
+![Bulk Create Rooms wizard](readme-images/rooms-bulk-create.png)
+
+### Leases
+![Leases list](readme-images/leases.png)
+![Lease contract detail](readme-images/leases-detail.png)
+
+### Utility Meter Readings
+![Meter readings list](readme-images/meter.png)
+![Meter reading detail](readme-images/meter-detail.png)
+
+### Monthly Bills
+![Apartment bills list](readme-images/bills.png)
+![Apartment bill invoice detail](readme-images/bills-detail.png)
+
+### Settings
+![Apartment settings](readme-images/settings.png)
+
 ## Repository Layout
 
 ```text
