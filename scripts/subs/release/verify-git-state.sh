@@ -34,18 +34,20 @@ if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
     exit 1
 fi
 
-if git remote get-url origin >/dev/null 2>&1; then
-    if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
-        echo "Error: Remote tag '${TAG}' already exists on origin." >&2
-        exit 1
-    fi
+if ! git remote get-url origin >/dev/null 2>&1; then
+    exit 0
+fi
 
-    if git ls-remote --exit-code --heads origin main >/dev/null 2>&1; then
-        git fetch origin main --quiet
-        BEHIND_COUNT="$(git rev-list --count HEAD..origin/main)"
-        if [ "${BEHIND_COUNT}" -gt 0 ]; then
-            echo "Error: Local 'main' is ${BEHIND_COUNT} commit(s) behind origin/main. Pull first." >&2
-            exit 1
-        fi
-    fi
+echo "Checking remote state on origin..."
+REMOTE_REFS="$(git ls-remote origin "refs/heads/main" "refs/tags/${TAG}")"
+
+if printf '%s\n' "${REMOTE_REFS}" | awk -v ref="refs/tags/${TAG}" '$2 == ref { found=1 } END { exit !found }'; then
+    echo "Error: Remote tag '${TAG}' already exists on origin." >&2
+    exit 1
+fi
+
+REMOTE_MAIN_SHA="$(printf '%s\n' "${REMOTE_REFS}" | awk '$2 == "refs/heads/main" { print $1 }')"
+if [ -n "${REMOTE_MAIN_SHA}" ] && ! git merge-base --is-ancestor "${REMOTE_MAIN_SHA}" HEAD 2>/dev/null; then
+    echo "Error: Local 'main' is not up to date with origin/main. Pull first." >&2
+    exit 1
 fi
