@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_apartment_generate_bills_wizard_form" model="ir.ui.view">
+        <field name="name">apartment.generate.bills.wizard.form</field>
+        <field name="model">apartment.generate.bills.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Monthly Apartment Bills">
+                <group>
+                    <group>
+                        <field name="billing_year" options="{'enable_formatting': false}"/>
+                        <field name="billing_month"/>
+                    </group>
+                    <group>
+                        <field name="auto_post"/>
+                        <field name="include_without_reading"/>
+                    </group>
+                </group>
+                <group string="Specific Leases (Optional)">
+                    <field name="lease_ids" nolabel="1" widget="many2many_tags"
+                           placeholder="Leave blank for all active leases in this period"/>
+                </group>
+                <footer>
+                    <button name="action_generate_bills" string="Generate Bills" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_apartment_generate_bills_wizard" model="ir.actions.act_window">
+        <field name="name">Generate Monthly Bills</field>
+        <field name="res_model">apartment.generate.bills.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="product_room_rent" model="product.product">
+            <field name="name">Room Rent</field>
+            <field name="default_code">APT-RENT</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+
+        <record id="product_electricity_fee" model="product.product">
+            <field name="name">Electricity Fee</field>
+            <field name="default_code">APT-ELEC</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+
+        <record id="product_water_fee" model="product.product">
+            <field name="name">Water Fee</field>
+            <field name="default_code">APT-WATER</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+    </data>
+</odoo>

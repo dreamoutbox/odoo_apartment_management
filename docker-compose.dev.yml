@@ -1,0 +1,18 @@
+services:
+  odoo:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "127.0.0.1:8069:8069"
+    environment:
+      ODOO_WORKERS: "0"
+      ODOO_PROXY_MODE: "False"
+      ODOO_LIST_DB: "True"
+      ODOO_DB_FILTER: "^.*$$"
+    volumes:
+      - ./addons:/mnt/extra-addons
+    command: ["odoo", "--dev=reload,xml"]
+
+  caddy:
+    profiles: ["prod-only"]

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_apartment_meter_reading_list" model="ir.ui.view">
+        <field name="name">apartment.meter.reading.list</field>
+        <field name="model">apartment.meter.reading</field>
+        <field name="arch" type="xml">
+            <list string="Meter Readings">
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="lease_id"/>
+                <field name="reading_date"/>
+                <field name="electricity_usage"/>
+                <field name="electricity_fee"/>
+                <field name="water_usage"/>
+                <field name="water_fee"/>
+                <field name="total_utility_fee"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-success="state == 'billed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_apartment_meter_reading_form" model="ir.ui.view">
+        <field name="name">apartment.meter.reading.form</field>
+        <field name="model">apartment.meter.reading</field>
+        <field name="arch" type="xml">
+            <form string="Utility Meter Reading">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,billed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group string="Room &amp; Period">
+                        <field name="room_id" readonly="state != 'draft'"/>
+                        <field name="lease_id" readonly="state != 'draft'"/>
+                        <field name="billing_year" readonly="state != 'draft'"
+                               options="{'enable_formatting': false}"/>
+                        <field name="billing_month" readonly="state != 'draft'"/>
+                        <field name="reading_date"/>
+                        <field name="utility_rate_id" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group string="Fee Summary">
+                        <field name="electricity_fee" readonly="1"/>
+                        <field name="water_fee" readonly="1"/>
+                        <field name="total_utility_fee" readonly="1" class="fw-bold"/>
+                        <field name="invoice_id" readonly="1" invisible="not invoice_id"/>
+                    </group>
+                    <group string="Electricity (kWh)">
+                        <field name="electricity_prev" readonly="state != 'draft'"/>
+                        <field name="electricity_curr" readonly="state != 'draft'"/>
+                        <field name="electricity_usage" readonly="1"/>
+                        <field name="electricity_unit_price" readonly="state != 'draft'"/>
+                    </group>
+                    <group string="Water (m3)">
+                        <field name="water_prev" readonly="state != 'draft'"/>
+                        <field name="water_curr" readonly="state != 'draft'"/>
+                        <field name="water_usage" readonly="1"/>
+                        <field name="water_unit_price" readonly="state != 'draft'"/>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Meter reading observations..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_apartment_meter_reading_search" model="ir.ui.view">
+        <field name="name">apartment.meter.reading.search</field>
+        <field name="model">apartment.meter.reading</field>
+        <field name="arch" type="xml">
+            <search string="Search Meter Readings">
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="lease_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="billed" string="Billed" domain="[('state', '=', 'billed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_room" string="Room" context="{'group_by': 'room_id'}"/>
+                    <filter name="group_by_year" string="Year" context="{'group_by': 'billing_year'}"/>
+                    <filter name="group_by_month" string="Month" context="{'group_by': 'billing_month'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_apartment_meter_readings" model="ir.actions.act_window">
+        <field name="name">Meter Readings</field>
+        <field name="res_model">apartment.meter.reading</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record monthly electricity and water meter readings for an apartment room
+            </p>
+        </field>
+    </record>
+</odoo>

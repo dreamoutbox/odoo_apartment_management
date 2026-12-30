@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+backups/
+caddy/
+docs/
+scripts/
+README.md
+docker-compose*.yml
+docker/*_test.py
+**/__pycache__
+**/*.py[cod]
+.DS_Store

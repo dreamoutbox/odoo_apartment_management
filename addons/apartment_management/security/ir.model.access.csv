@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_apartment_room_staff,apartment.room staff,model_apartment_room,group_apartment_staff,1,1,1,0
+access_apartment_room_admin,apartment.room admin,model_apartment_room,group_apartment_admin,1,1,1,1
+access_apartment_lease_staff,apartment.lease staff,model_apartment_lease,group_apartment_staff,1,1,1,0
+access_apartment_lease_admin,apartment.lease admin,model_apartment_lease,group_apartment_admin,1,1,1,1
+access_apartment_utility_rate_staff,apartment.utility.rate staff,model_apartment_utility_rate,group_apartment_staff,1,0,0,0
+access_apartment_utility_rate_admin,apartment.utility.rate admin,model_apartment_utility_rate,group_apartment_admin,1,1,1,1
+access_apartment_meter_reading_staff,apartment.meter.reading staff,model_apartment_meter_reading,group_apartment_staff,1,1,1,0
+access_apartment_meter_reading_admin,apartment.meter.reading admin,model_apartment_meter_reading,group_apartment_admin,1,1,1,1
+access_apartment_generate_bills_wizard_staff,apartment.generate.bills.wizard staff,model_apartment_generate_bills_wizard,group_apartment_staff,1,1,1,1
+access_apartment_generate_bills_wizard_admin,apartment.generate.bills.wizard admin,model_apartment_generate_bills_wizard,group_apartment_admin,1,1,1,1
+access_apartment_bulk_create_rooms_wizard_staff,apartment.bulk.create.rooms.wizard staff,model_apartment_bulk_create_rooms_wizard,group_apartment_staff,1,1,1,1
+access_apartment_bulk_create_rooms_wizard_admin,apartment.bulk.create.rooms.wizard admin,model_apartment_bulk_create_rooms_wizard,group_apartment_admin,1,1,1,1
+access_apartment_add_invoice_lines_wizard_staff,apartment.add.invoice.lines.wizard staff,model_apartment_add_invoice_lines_wizard,group_apartment_staff,1,1,1,1
+access_apartment_add_invoice_lines_wizard_admin,apartment.add.invoice.lines.wizard admin,model_apartment_add_invoice_lines_wizard,group_apartment_admin,1,1,1,1
+access_apartment_room_portal,apartment.room portal,model_apartment_room,base.group_portal,1,0,0,0
+access_apartment_lease_portal,apartment.lease portal,model_apartment_lease,base.group_portal,1,0,0,0
+access_apartment_meter_reading_portal,apartment.meter.reading portal,model_apartment_meter_reading,base.group_portal,1,0,0,0

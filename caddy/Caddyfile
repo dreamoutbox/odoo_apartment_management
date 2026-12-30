@@ -1,0 +1,24 @@
+# Reverse proxy for Odoo 18 Apartment Management.
+# Set ODOO_DOMAIN in .env (e.g. apartment.example.com) for automatic HTTPS via Let's Encrypt.
+# For IP-only or local testing without TLS, set ODOO_DOMAIN=:80.
+
+{$ODOO_DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Route Odoo 18 real-time WebSocket / bus traffic to gevent port 8072 (requires workers > 0).
+	@websocket path /websocket /websocket/*
+	reverse_proxy @websocket odoo:8072 {
+		header_up X-Real-IP {remote_host}
+	}
+
+	# Route all other HTTP traffic to Odoo main port 8069.
+	reverse_proxy odoo:8069 {
+		header_up X-Real-IP {remote_host}
+	}
+}

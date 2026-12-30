@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.apartment_management</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Apartment" name="apartment_management" groups="apartment_management.group_apartment_admin">
+                    <block title="Default Utility Unit Prices" name="apartment_utility_defaults_block">
+                        <setting string="Default Electricity Price / Unit"
+                                 help="Used as default kWh unit price when no monthly utility rate is defined.">
+                            <field name="apartment_default_electricity_unit_price"/>
+                        </setting>
+                        <setting string="Default Water Price / Unit"
+                                 help="Used as default m3 unit price when no monthly utility rate is defined.">
+                            <field name="apartment_default_water_unit_price"/>
+                        </setting>
+                    </block>
+                    <block title="Billing &amp; Invoice Defaults" name="apartment_billing_defaults_block">
+                        <setting string="Default Due Days"
+                                 help="Number of days after invoice date for monthly rent bill due date.">
+                            <field name="apartment_default_due_days"/>
+                        </setting>
+                        <setting string="Room Rent Service Product"
+                                 help="Product used on monthly rent invoice lines.">
+                            <field name="apartment_rent_product_id"/>
+                        </setting>
+                        <setting string="Electricity Service Product"
+                                 help="Product used on electricity usage invoice lines.">
+                            <field name="apartment_electricity_product_id"/>
+                        </setting>
+                        <setting string="Water Service Product"
+                                 help="Product used on water usage invoice lines.">
+                            <field name="apartment_water_product_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_apartment_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'apartment_management', 'bin_size': False}</field>
+    </record>
+</odoo>

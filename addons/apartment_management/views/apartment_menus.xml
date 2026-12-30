@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_apartment_root"
+              name="Apartment"
+              groups="group_apartment_staff"
+              sequence="45"/>
+
+    <menuitem id="menu_apartment_rooms_root"
+              name="Rooms"
+              parent="menu_apartment_root"
+              sequence="10"/>
+
+    <menuitem id="menu_apartment_rooms"
+              name="All Rooms"
+              parent="menu_apartment_rooms_root"
+              action="action_apartment_rooms"
+              sequence="10"/>
+
+    <menuitem id="menu_apartment_bulk_create_rooms"
+              name="Bulk Create Rooms"
+              parent="menu_apartment_rooms_root"
+              action="action_apartment_bulk_create_rooms_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_apartment_leases"
+              name="Leases"
+              parent="menu_apartment_root"
+              action="action_apartment_leases"
+              sequence="20"/>
+
+    <menuitem id="menu_apartment_utilities"
+              name="Utilities"
+              parent="menu_apartment_root"
+              sequence="30"/>
+
+    <menuitem id="menu_apartment_meter_readings"
+              name="Meter Readings"
+              parent="menu_apartment_utilities"
+              action="action_apartment_meter_readings"
+              sequence="10"/>
+
+    <menuitem id="menu_apartment_billing"
+              name="Billing"
+              parent="menu_apartment_root"
+              sequence="40"/>
+
+    <menuitem id="menu_apartment_bills"
+              name="Apartment Bills"
+              parent="menu_apartment_billing"
+              action="action_apartment_bills"
+              sequence="10"/>
+
+    <menuitem id="menu_apartment_generate_bills"
+              name="Generate Monthly Bills"
+              parent="menu_apartment_billing"
+              action="action_apartment_generate_bills_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_apartment_config"
+              name="Configuration"
+              parent="menu_apartment_root"
+              groups="group_apartment_admin"
+              sequence="90"/>
+
+    <menuitem id="menu_apartment_utility_rates"
+              name="Monthly Utility Rates"
+              parent="menu_apartment_config"
+              action="action_apartment_utility_rates"
+              sequence="10"/>
+
+    <menuitem id="menu_apartment_settings"
+              name="Settings"
+              parent="menu_apartment_config"
+              action="action_apartment_config_settings"
+              groups="group_apartment_admin"
+              sequence="20"/>
+</odoo>

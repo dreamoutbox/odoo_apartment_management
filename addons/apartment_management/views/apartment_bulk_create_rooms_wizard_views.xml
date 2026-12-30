@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_apartment_bulk_create_rooms_wizard_form" model="ir.ui.view">
+        <field name="name">apartment.bulk.create.rooms.wizard.form</field>
+        <field name="model">apartment.bulk.create.rooms.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Create Rooms">
+                <group>
+                    <group string="Numbering &amp; Naming">
+                        <field name="code_prefix" placeholder="e.g. A-"/>
+                        <field name="name_prefix" placeholder="e.g. Room "/>
+                        <field name="floor" placeholder="e.g. 1"/>
+                        <field name="start_number" options="{'enable_formatting': false}"/>
+                        <field name="room_count" options="{'enable_formatting': false}"/>
+                        <field name="number_padding" options="{'enable_formatting': false}"/>
+                        <field name="preview_codes" readonly="1"/>
+                    </group>
+                    <group string="Default Room Settings">
+                        <field name="room_type"/>
+                        <field name="monthly_rent"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="initial_electricity_meter"/>
+                        <field name="initial_water_meter"/>
+                        <field name="skip_existing"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create_rooms" string="Create Rooms" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_apartment_bulk_create_rooms_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Create Rooms</field>
+        <field name="res_model">apartment.bulk.create.rooms.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

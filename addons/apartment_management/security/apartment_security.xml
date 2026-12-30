@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_apartment_management" model="ir.module.category">
+        <field name="name">Apartment Management</field>
+        <field name="description">Manage apartment rooms, leases, utility meters, and monthly rent billing.</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="group_apartment_staff" model="res.groups">
+        <field name="name">Staff</field>
+        <field name="category_id" ref="module_category_apartment_management"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can manage rooms, leases, monthly meter readings, and generate draft bills.</field>
+    </record>
+
+    <record id="group_apartment_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_apartment_management"/>
+        <field name="implied_ids" eval="[(4, ref('group_apartment_staff')), (4, ref('account.group_account_invoice'))]"/>
+        <!-- Grant default admin users full Apartment Administrator access upon install. -->
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Full access to apartment configuration, monthly utility rates, invoicing, and deletion.</field>
+    </record>
+
+    <!-- Portal users can read only apartment records tied to their own commercial partner. -->
+    <record id="rule_apartment_lease_portal_own" model="ir.rule">
+        <field name="name">Apartment Lease: portal users read own leases</field>
+        <field name="model_id" ref="model_apartment_lease"/>
+        <field name="domain_force">[('tenant_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_apartment_reading_portal_own" model="ir.rule">
+        <field name="name">Apartment Meter Reading: portal users read own lease readings</field>
+        <field name="model_id" ref="model_apartment_meter_reading"/>
+        <field name="domain_force">[('lease_id.tenant_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_apartment_room_portal_own" model="ir.rule">
+        <field name="name">Apartment Room: portal users read leased rooms</field>
+        <field name="model_id" ref="model_apartment_room"/>
+        <field name="domain_force">[('lease_ids.tenant_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

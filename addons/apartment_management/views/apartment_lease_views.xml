@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_apartment_lease_list" model="ir.ui.view">
+        <field name="name">apartment.lease.list</field>
+        <field name="model">apartment.lease</field>
+        <field name="arch" type="xml">
+            <list string="Lease Contracts">
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="tenant_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="effective_end_date" optional="show"/>
+                <field name="monthly_rent"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state in ('draft', 'cancelled')"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'terminated'"
+                       decoration-info="state == 'expired'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_apartment_lease_form" model="ir.ui.view">
+        <field name="name">apartment.lease.form</field>
+        <field name="model">apartment.lease</field>
+        <field name="arch" type="xml">
+            <form string="Lease Contract">
+                <header>
+                    <button name="action_activate" string="Activate" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_open_generate_bill_wizard" string="Create Monthly Bill" type="object"
+                            class="btn-primary" invisible="state != 'active'"/>
+                    <button name="action_terminate" string="Terminate Early" type="object"
+                            invisible="state != 'active'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('draft', 'active')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,terminated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object"
+                                class="oe_stat_button" icon="fa-usd">
+                            <field name="invoice_count" widget="statinfo" string="Bills"/>
+                        </button>
+                        <button name="action_view_payment_transactions" type="object"
+                                class="oe_stat_button" icon="fa-credit-card">
+                            <field name="payment_transaction_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Contract">
+                            <field name="room_id" readonly="state != 'draft'"/>
+                            <field name="tenant_id"/>
+                            <field name="monthly_rent"/>
+                            <field name="deposit_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="termination_date"/>
+                            <field name="effective_end_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Lease terms and notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_apartment_lease_search" model="ir.ui.view">
+        <field name="name">apartment.lease.search</field>
+        <field name="model">apartment.lease</field>
+        <field name="arch" type="xml">
+            <search string="Search Leases">
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="tenant_id"/>
+                <filter name="active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="terminated" string="Terminated" domain="[('state', '=', 'terminated')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_room" string="Room" context="{'group_by': 'room_id'}"/>
+                    <filter name="group_by_tenant" string="Tenant" context="{'group_by': 'tenant_id'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_apartment_leases" model="ir.actions.act_window">
+        <field name="name">Leases</field>
+        <field name="res_model">apartment.lease</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a tenant lease contract
+            </p>
+        </field>
+    </record>
+</odoo>

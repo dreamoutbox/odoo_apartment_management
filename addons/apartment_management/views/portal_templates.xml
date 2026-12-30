@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_apartment" name="Portal Breadcrumbs: Apartment"
+              inherit_id="portal.portal_breadcrumbs" priority="35">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'apartment_bills'" class="breadcrumb-item active">
+                Apartment Bills
+            </li>
+            <t t-if="page_name == 'apartment_bill_detail'">
+                <li class="breadcrumb-item">
+                    <a href="/my/apartment/bills">Apartment Bills</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    <t t-out="bill.name"/>
+                </li>
+            </t>
+            <li t-if="page_name == 'apartment_payments'" class="breadcrumb-item active">
+                Apartment Payments
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_apartment" name="Portal Home: Apartment"
+              inherit_id="portal.portal_my_home" customize_show="True" priority="35">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/account/static/src/img/Bill.svg'"/>
+                <t t-set="title">Apartment Bills</t>
+                <t t-set="url" t-value="'/my/apartment/bills'"/>
+                <t t-set="text">View monthly rent and utility bills or pay online</t>
+                <t t-set="placeholder_count" t-value="'apartment_bill_count'"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/account/static/src/img/Bill.svg'"/>
+                <t t-set="title">Apartment Payments</t>
+                <t t-set="url" t-value="'/my/apartment/payments'"/>
+                <t t-set="text">View your apartment payment history and transaction status</t>
+                <t t-set="placeholder_count" t-value="'apartment_payment_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_my_apartment_bills" name="My Apartment Bills">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Apartment Bills</t>
+            </t>
+
+            <t t-if="not bills">
+                <div class="alert alert-info" role="alert">
+                    There are no apartment bills for your account yet.
+                </div>
+            </t>
+            <t t-else="">
+                <t t-call="portal.portal_table">
+                    <thead>
+                        <tr class="active">
+                            <th>Bill</th>
+                            <th>Room</th>
+                            <th>Period</th>
+                            <th>Bill Date</th>
+                            <th>Due Date</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Amount Due</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="bills" t-as="bill">
+                            <tr>
+                                <td>
+                                    <a t-attf-href="/my/apartment/bills/#{bill.id}">
+                                        <t t-out="bill.name"/>
+                                    </a>
+                                </td>
+                                <td>
+                                    <t t-out="bill.apartment_room_id.code"/>
+                                    <t t-if="bill.apartment_room_id.name">
+                                        - <t t-out="bill.apartment_room_id.name"/>
+                                    </t>
+                                </td>
+                                <td><t t-out="bill.apartment_billing_period"/></td>
+                                <td><span t-field="bill.invoice_date"/></td>
+                                <td><span t-field="bill.invoice_date_due"/></td>
+                                <td class="text-end">
+                                    <span t-field="bill.amount_total"
+                                          t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="bill.amount_residual"
+                                          t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                </td>
+                                <td class="text-center">
+                                    <span t-if="bill.payment_state in ('paid', 'in_payment')"
+                                          class="badge text-bg-success">Paid</span>
+                                    <span t-elif="bill.payment_state == 'partial'"
+                                          class="badge text-bg-warning">Partial</span>
+                                    <span t-else=""
+                                          class="badge text-bg-danger">Unpaid</span>
+                                </td>
+                                <td class="text-end">
+                                    <a t-attf-href="/my/apartment/bills/#{bill.id}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_apartment_bill_detail" name="Apartment Bill Detail">
+        <t t-call="portal.portal_layout">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="mb-0">
+                            <t t-out="bill.name"/>
+                            <span class="text-muted fs-6 ms-2">
+                                (<t t-out="bill.apartment_room_id.code"/> - <t t-out="bill.apartment_billing_period"/>)
+                            </span>
+                        </h4>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span t-if="bill.payment_state in ('paid', 'in_payment')"
+                              class="badge text-bg-success fs-6">Paid</span>
+                        <span t-elif="bill.payment_state == 'partial'"
+                              class="badge text-bg-warning fs-6">Partially Paid</span>
+                        <span t-else=""
+                              class="badge text-bg-danger fs-6">Unpaid</span>
+                        <a t-if="bill.payment_state not in ('paid', 'in_payment')"
+                           t-att-href="pay_url"
+                           class="btn btn-primary btn-sm">
+                            Pay Now
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div><strong>Room:</strong> <t t-out="bill.apartment_room_id.code"/> - <t t-out="bill.apartment_room_id.name"/></div>
+                            <div><strong>Lease:</strong> <t t-out="bill.apartment_lease_id.name"/></div>
+                            <div><strong>Billing Period:</strong> <t t-out="bill.apartment_billing_period"/></div>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div><strong>Bill Date:</strong> <span t-field="bill.invoice_date"/></div>
+                            <div><strong>Due Date:</strong> <span t-field="bill.invoice_date_due"/></div>
+                            <div>
+                                <strong>Amount Due:</strong>
+                                <span t-field="bill.amount_residual"
+                                      t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <t t-if="reading">
+                        <h5 class="mt-3">Meter Reading Breakdown</h5>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Utility</th>
+                                        <th class="text-end">Previous</th>
+                                        <th class="text-end">Current</th>
+                                        <th class="text-end">Usage</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Electricity (kWh)</td>
+                                        <td class="text-end"><t t-out="'%.2f' % reading.electricity_prev"/></td>
+                                        <td class="text-end"><t t-out="'%.2f' % reading.electricity_curr"/></td>
+                                        <td class="text-end"><t t-out="'%.2f' % reading.electricity_usage"/></td>
+                                        <td class="text-end"><t t-out="'%.4f' % reading.electricity_unit_price"/></td>
+                                        <td class="text-end">
+                                            <span t-field="reading.electricity_fee"
+                                                  t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Water (m3)</td>
+                                        <td class="text-end"><t t-out="'%.2f' % reading.water_prev"/></td>
+                                        <td class="text-end"><t t-out="'%.2f' % reading.water_curr"/></td>
+                                        <td class="text-end"><t t-out="'%.2f' % reading.water_usage"/></td>
+                                        <td class="text-end"><t t-out="'%.4f' % reading.water_unit_price"/></td>
+                                        <td class="text-end">
+                                            <span t-field="reading.water_fee"
+                                                  t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+
+                    <h5 class="mt-3">Invoice Lines</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="bill.invoice_line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-out="line.name"/></td>
+                                        <td class="text-end"><t t-out="'%.2f' % line.quantity"/></td>
+                                        <td class="text-end"><t t-out="'%.2f' % line.price_unit"/></td>
+                                        <td class="text-end">
+                                            <span t-field="line.price_subtotal"
+                                                  t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="3" class="text-end">Total</td>
+                                    <td class="text-end">
+                                        <span t-field="bill.amount_total"
+                                              t-options='{"widget": "monetary", "display_currency": bill.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <t t-if="payment_entries">
+                        <h5 class="mt-4">Payment History for This Bill</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Reference</th>
+                                        <th>Method / Provider</th>
+                                        <th class="text-end">Amount</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="payment_entries" t-as="entry">
+                                        <tr>
+                                            <td><t t-out="entry['date']"/></td>
+                                            <td><t t-out="entry['reference']"/></td>
+                                            <td><t t-out="entry['provider_name']"/></td>
+                                            <td class="text-end">
+                                                <t t-out="entry['amount']"
+                                                   t-options='{"widget": "monetary", "display_currency": entry["currency"]}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-if="entry['status_key'] == 'done'"
+                                                      class="badge text-bg-success"><t t-out="entry['status_label']"/></span>
+                                                <span t-elif="entry['status_key'] == 'pending'"
+                                                      class="badge text-bg-info"><t t-out="entry['status_label']"/></span>
+                                                <span t-else=""
+                                                      class="badge text-bg-danger"><t t-out="entry['status_label']"/></span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_apartment_payments" name="My Apartment Payments">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Apartment Payments</t>
+            </t>
+
+            <t t-if="not payment_entries">
+                <div class="alert alert-info" role="alert">
+                    No apartment payments match the selected criteria.
+                </div>
+            </t>
+            <t t-else="">
+                <t t-call="portal.portal_table">
+                    <thead>
+                        <tr class="active">
+                            <th>Date</th>
+                            <th>Reference</th>
+                            <th>Room</th>
+                            <th>Period</th>
+                            <th>Provider / Journal</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Bill</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="payment_entries" t-as="entry">
+                            <tr>
+                                <td><t t-out="entry['date']"/></td>
+                                <td><t t-out="entry['reference']"/></td>
+                                <td><t t-out="entry['room_code']"/></td>
+                                <td><t t-out="entry['billing_period']"/></td>
+                                <td><t t-out="entry['provider_name']"/></td>
+                                <td class="text-end">
+                                    <t t-out="entry['amount']"
+                                       t-options='{"widget": "monetary", "display_currency": entry["currency"]}'/>
+                                </td>
+                                <td class="text-center">
+                                    <span t-if="entry['status_key'] == 'done'"
+                                          class="badge text-bg-success"><t t-out="entry['status_label']"/></span>
+                                    <span t-elif="entry['status_key'] == 'pending'"
+                                          class="badge text-bg-info"><t t-out="entry['status_label']"/></span>
+                                    <span t-else=""
+                                          class="badge text-bg-danger"><t t-out="entry['status_label']"/></span>
+                                </td>
+                                <td class="text-end">
+                                    <a t-if="entry['bill_id']"
+                                       t-attf-href="/my/apartment/bills/#{entry['bill_id']}">
+                                        <t t-out="entry['bill_name']"/>
+                                    </a>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

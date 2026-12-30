@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_apartment_inherit" model="ir.ui.view">
+        <field name="name">account.move.form.apartment.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_add_apartment_lines_wizard"
+                        string="Add Apartment Bill Lines"
+                        type="object"
+                        class="btn-secondary"
+                        groups="apartment_management.group_apartment_staff"
+                        invisible="move_type != 'out_invoice' or state != 'draft'"/>
+                <button name="action_open_portal_bill"
+                        string="Preview Portal Bill"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not apartment_lease_id or state != 'posted'"/>
+            </xpath>
+            <xpath expr="//sheet//notebook" position="before">
+                <group string="Apartment Billing" invisible="not apartment_lease_id">
+                    <group>
+                        <field name="apartment_lease_id" readonly="1"/>
+                        <field name="apartment_room_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="apartment_billing_period" readonly="1"/>
+                        <field name="apartment_meter_reading_id" readonly="1"/>
+                        <field name="apartment_payment_tx_state" readonly="1" widget="badge"
+                               decoration-success="apartment_payment_tx_state == 'done'"
+                               decoration-info="apartment_payment_tx_state in ('pending', 'authorized')"
+                               decoration-danger="apartment_payment_tx_state == 'error'"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_apartment_bills" model="ir.actions.act_window">
+        <field name="name">Apartment Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('apartment_lease_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_invoice'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Use Generate Monthly Bills or a Lease Contract to create apartment rent invoices
+            </p>
+        </field>
+    </record>
+</odoo>
